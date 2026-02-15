@@ -1,3 +1,4 @@
+.idea
 node_modules
 lib
 dist
@@ -26,3 +27,4 @@ build
 .env.production.local
 
 generated-test
+.npmrc
