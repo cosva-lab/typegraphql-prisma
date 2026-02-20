@@ -11,12 +11,10 @@ import path from "path";
 
 import { outputsFolderName, inputsFolderName } from "./config";
 import {
-  generateTypeGraphQLImport,
-  collectTypeGraphQLScalarImports,
+  ImportCollector,
   generateInputsImports,
   generateEnumsImports,
   generateArgsImports,
-  generateGraphQLScalarsImport,
   generatePrismaNamespaceImport,
   generateOutputsImports,
   generateCustomScalarsImport,
@@ -49,17 +47,18 @@ export function generateOutputTypeClassFromType(
     dmmfDocument.isModelTypeName(field.outputType.type),
   );
 
-  const tgqlImports: string[] = ["ObjectType", "Field"];
+  const imports = new ImportCollector();
+  imports.add("type-graphql", "ObjectType", "Field");
   if (fieldArgsTypeNames.length > 0) {
-    tgqlImports.push("Root", "Args");
+    imports.add("type-graphql", "Root", "Args");
   }
-  tgqlImports.push(
-    ...collectTypeGraphQLScalarImports(type.fields.map(f => f.typeGraphQLType)),
-  );
-  generateTypeGraphQLImport(sourceFile, tgqlImports);
-  generateGraphQLScalarsImport(sourceFile);
+  for (const field of type.fields)
+    imports.registerTypeGraphQLType(field.typeGraphQLType);
+  imports.flush(sourceFile);
   generatePrismaNamespaceImport(sourceFile, dmmfDocument.options, 2);
-  generateCustomScalarsImport(sourceFile, 2);
+  if (imports.needsDecimalJSScalar) {
+    generateCustomScalarsImport(sourceFile, 2);
+  }
   generateArgsImports(sourceFile, fieldArgsTypeNames, 0);
   generateOutputsImports(
     sourceFile,
@@ -176,16 +175,15 @@ export function generateInputTypeClassFromType(
     overwrite: true,
   });
 
-  generateTypeGraphQLImport(sourceFile, [
-    "InputType",
-    "Field",
-    ...collectTypeGraphQLScalarImports(
-      inputType.fields.map(f => f.typeGraphQLType),
-    ),
-  ]);
-  generateGraphQLScalarsImport(sourceFile);
+  const imports = new ImportCollector();
+  imports.add("type-graphql", "InputType", "Field");
+  for (const field of inputType.fields)
+    imports.registerTypeGraphQLType(field.typeGraphQLType);
+  imports.flush(sourceFile);
   generatePrismaNamespaceImport(sourceFile, options, 2);
-  generateCustomScalarsImport(sourceFile, 2);
+  if (imports.needsDecimalJSScalar) {
+    generateCustomScalarsImport(sourceFile, 2);
+  }
   generateInputsImports(
     sourceFile,
     inputType.fields

@@ -3,11 +3,10 @@ import path from "node:path";
 
 import { resolversFolderName, crudResolversFolderName } from "../config";
 import {
-  generateTypeGraphQLImport,
+  ImportCollector,
   generateArgsImports,
   generateModelsImports,
   generateOutputsImports,
-  generateGraphQLInfoImport,
   generateHelpersFileImport,
 } from "../imports";
 import { generateCrudResolverClassMethodDeclaration } from "./helpers";
@@ -36,12 +35,13 @@ export default function generateActionResolverClass(
     { overwrite: true },
   );
 
-  const tgqlImports: string[] = ["Resolver", "Ctx", "Info", action.operation];
+  const imports = new ImportCollector();
+  imports.add("type-graphql", "Resolver", "Ctx", "Info", action.operation);
   if (action.argsTypeName) {
-    tgqlImports.push("Args");
+    imports.add("type-graphql", "Args");
   }
-  generateTypeGraphQLImport(sourceFile, tgqlImports);
-  generateGraphQLInfoImport(sourceFile);
+  imports.addTypeOnly("graphql", "GraphQLResolveInfo");
+  imports.flush(sourceFile);
   if (action.argsTypeName) {
     generateArgsImports(sourceFile, [action.argsTypeName], 0);
   }

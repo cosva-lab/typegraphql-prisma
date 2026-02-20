@@ -2,7 +2,7 @@ import path from "node:path";
 
 import type { EnumMemberStructure, OptionalKind, Project } from "ts-morph";
 
-import { generateTypeGraphQLImport } from "./imports";
+import { ImportCollector } from "./imports";
 import { enumsFolderName } from "./config";
 import type { DMMF } from "./dmmf/types";
 import { convertNewLines } from "./helpers";
@@ -17,7 +17,9 @@ export default function generateEnumFromDef(
   const sourceFile = project.createSourceFile(filePath, undefined, {
     overwrite: true,
   });
-  generateTypeGraphQLImport(sourceFile, ["registerEnumType"]);
+  const imports = new ImportCollector();
+  imports.add("type-graphql", "registerEnumType");
+  imports.flush(sourceFile);
 
   sourceFile.addEnum({
     isExported: true,

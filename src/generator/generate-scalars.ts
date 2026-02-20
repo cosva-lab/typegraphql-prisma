@@ -1,8 +1,5 @@
 import { SourceFile } from "ts-morph";
-import {
-  generateGraphQLScalarTypeImport,
-  generatePrismaNamespaceImport,
-} from "./imports";
+import { ImportCollector, generatePrismaNamespaceImport } from "./imports";
 
 import { GeneratorOptions } from "./options";
 
@@ -10,8 +7,10 @@ export function generateCustomScalars(
   sourceFile: SourceFile,
   options: GeneratorOptions,
 ) {
+  const imports = new ImportCollector();
+  imports.add("graphql", "GraphQLScalarType");
+  imports.flush(sourceFile);
   generatePrismaNamespaceImport(sourceFile, options);
-  generateGraphQLScalarTypeImport(sourceFile);
 
   sourceFile.addStatements(/* ts */ `
     export const DecimalJSScalar = new GraphQLScalarType({

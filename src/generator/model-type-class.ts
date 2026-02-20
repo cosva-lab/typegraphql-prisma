@@ -8,11 +8,9 @@ import {
 import path from "path";
 
 import {
-  generateTypeGraphQLImport,
-  collectTypeGraphQLScalarImports,
+  ImportCollector,
   generateModelsImports,
   generateEnumsImports,
-  generateGraphQLScalarsImport,
   generatePrismaNamespaceImport,
   generateCustomScalarsImport,
   generateResolversOutputsImports,
@@ -50,29 +48,29 @@ export default function generateObjectTypeClassFromModel(
     f => f.typeFieldAlias && !f.relationName && !f.isOmitted.output,
   );
 
-  const tgqlImports: string[] = [];
+  const imports = new ImportCollector();
   if (!model.isOmitted.output) {
-    tgqlImports.push("ObjectType");
+    imports.add("type-graphql", "ObjectType");
   }
   if (
     decoratedFields.length > 0 ||
     decoratedAccessors.length > 0 ||
     shouldEmitCountField
   ) {
-    tgqlImports.push("Field");
+    imports.add("type-graphql", "Field");
   }
-  tgqlImports.push(
-    ...collectTypeGraphQLScalarImports([
-      ...decoratedFields.map(f => f.typeGraphQLType),
-      ...decoratedAccessors.map(f => f.typeGraphQLType),
-      ...(shouldEmitCountField ? [countField.typeGraphQLType] : []),
-    ]),
-  );
-  generateTypeGraphQLImport(sourceFile, tgqlImports);
+  for (const f of decoratedFields)
+    imports.registerTypeGraphQLType(f.typeGraphQLType);
+  for (const f of decoratedAccessors)
+    imports.registerTypeGraphQLType(f.typeGraphQLType);
+  if (shouldEmitCountField)
+    imports.registerTypeGraphQLType(countField.typeGraphQLType);
+  imports.flush(sourceFile);
 
-  generateGraphQLScalarsImport(sourceFile);
   generatePrismaNamespaceImport(sourceFile, dmmfDocument.options, 1);
-  generateCustomScalarsImport(sourceFile, 1);
+  if (imports.needsDecimalJSScalar) {
+    generateCustomScalarsImport(sourceFile, 1);
+  }
   generateModelsImports(
     sourceFile,
     model.fields

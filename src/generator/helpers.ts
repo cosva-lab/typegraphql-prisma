@@ -130,6 +130,12 @@ export const TypeGraphQLScalars = {
   Float: PrismaScalars.Float,
 } as const;
 
+export const GraphQLScalarResolvers = {
+  JSONResolver: "JSONResolver",
+  BigIntResolver: "BigIntResolver",
+  ByteResolver: "ByteResolver",
+} as const;
+
 export function mapScalarToTypeGraphQLType(
   scalar: string,
   emitIdAsIDType: boolean | undefined,
@@ -149,16 +155,16 @@ export function mapScalarToTypeGraphQLType(
       return "Date";
     }
     case PrismaScalars.Json: {
-      return `GraphQLScalars.JSONResolver`;
+      return GraphQLScalarResolvers.JSONResolver;
     }
     case PrismaScalars.BigInt: {
-      return "GraphQLScalars.BigIntResolver";
+      return GraphQLScalarResolvers.BigIntResolver;
     }
     case PrismaScalars.Decimal: {
       return "DecimalJSScalar";
     }
     case PrismaScalars.Bytes: {
-      return "GraphQLScalars.ByteResolver";
+      return GraphQLScalarResolvers.ByteResolver;
     }
     default: {
       throw new Error(`Unrecognized scalar type: ${scalar}`);

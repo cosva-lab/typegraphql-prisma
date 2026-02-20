@@ -1,16 +1,15 @@
 import { SourceFile } from "ts-morph";
-import {
-  generateGraphQLFieldsImport,
-  generateGraphQLInfoImport,
-} from "./imports";
+import { ImportCollector } from "./imports";
 import { GeneratorOptions } from "./options";
 
 export function generateHelpersFile(
   sourceFile: SourceFile,
   options: GeneratorOptions,
 ) {
-  generateGraphQLInfoImport(sourceFile);
-  generateGraphQLFieldsImport(sourceFile);
+  const imports = new ImportCollector();
+  imports.addTypeOnly("graphql", "GraphQLResolveInfo");
+  imports.addDefault("graphql-fields", "graphqlFields");
+  imports.flush(sourceFile);
 
   sourceFile.addStatements(/* ts */ `
     export function transformInfoIntoPrismaArgs(info: GraphQLResolveInfo): Record<string, any> {

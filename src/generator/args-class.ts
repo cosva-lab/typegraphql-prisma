@@ -9,11 +9,9 @@ import path from "node:path";
 
 import { argsFolderName } from "./config";
 import {
-  generateTypeGraphQLImport,
-  collectTypeGraphQLScalarImports,
+  ImportCollector,
   generateInputsImports,
   generateEnumsImports,
-  generateGraphQLScalarsImport,
 } from "./imports";
 import type { DmmfDocument } from "./dmmf/dmmf-document";
 import type { DMMF } from "./dmmf/types";
@@ -32,13 +30,11 @@ export default function generateArgsTypeClassFromArgs(
     overwrite: true,
   });
 
-  const typeGraphQLTypes = fields.map(f => f.typeGraphQLType);
-  generateTypeGraphQLImport(sourceFile, [
-    "ArgsType",
-    "Field",
-    ...collectTypeGraphQLScalarImports(typeGraphQLTypes),
-  ]);
-  generateGraphQLScalarsImport(sourceFile);
+  const imports = new ImportCollector();
+  imports.add("type-graphql", "ArgsType", "Field");
+  for (const field of fields)
+    imports.registerTypeGraphQLType(field.typeGraphQLType);
+  imports.flush(sourceFile);
   generateInputsImports(
     sourceFile,
     fields

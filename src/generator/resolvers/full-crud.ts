@@ -8,11 +8,10 @@ import path from "node:path";
 
 import { resolversFolderName, crudResolversFolderName } from "../config";
 import {
-  generateTypeGraphQLImport,
+  ImportCollector,
   generateArgsImports,
   generateModelsImports,
   generateOutputsImports,
-  generateGraphQLInfoImport,
   generateHelpersFileImport,
 } from "../imports";
 import { generateCrudResolverClassMethodDeclaration } from "./helpers";
@@ -41,17 +40,15 @@ export default function generateCrudResolverClassFromMapping(
     overwrite: true,
   });
 
-  const tgqlImports: string[] = [
-    "Resolver",
-    "Ctx",
-    "Info",
-    ...new Set(mapping.actions.map(a => a.operation)),
-  ];
+  const imports = new ImportCollector();
+  imports.add("type-graphql", "Resolver", "Ctx", "Info");
+  for (const action of mapping.actions)
+    imports.add("type-graphql", action.operation);
   if (mapping.actions.some(a => a.argsTypeName !== undefined)) {
-    tgqlImports.push("Args");
+    imports.add("type-graphql", "Args");
   }
-  generateTypeGraphQLImport(sourceFile, tgqlImports);
-  generateGraphQLInfoImport(sourceFile);
+  imports.addTypeOnly("graphql", "GraphQLResolveInfo");
+  imports.flush(sourceFile);
   generateArgsImports(
     sourceFile,
     mapping.actions

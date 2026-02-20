@@ -19,69 +19,86 @@ import {
 import { GenerateMappingData } from "./types";
 import { GeneratorOptions } from "./options";
 import { EmitBlockKind } from "./emit-block";
-import { TypeGraphQLScalars } from "./helpers";
+import { TypeGraphQLScalars, GraphQLScalarResolvers } from "./helpers";
+
+/** Strips list/non-null wrappers from a TypeGraphQL type: `[Int]` -> `Int`, `!ID` -> `ID` */
+const unwrapTypeName = (type: string): string => type.replace(/[\[\]!]/g, "");
 
 const TYPE_GRAPHQL_SCALAR_SET = new Set<string>(
   Object.values(TypeGraphQLScalars),
 );
+const GRAPHQL_SCALAR_RESOLVER_SET = new Set<string>(
+  Object.values(GraphQLScalarResolvers),
+);
 
-/**
- * Strips list/non-null wrappers from a TypeGraphQL type:
- * `[Int]` → `Int`, `!ID` → `ID`
- **/
-const unwrapTypeName = (type: string): string => type.replace(/[\[\]!]/g, "");
+export class ImportCollector {
+  private namedImports = new Map<string, Set<string>>();
+  private typeOnlyImports = new Map<string, Set<string>>();
+  private defaultImports = new Map<string, string>();
+  private _needsDecimalJSScalar = false;
 
-export function collectTypeGraphQLScalarImports(
-  typeGraphQLTypes: string[],
-): string[] {
-  const needed = new Set<string>();
-  for (const type of typeGraphQLTypes) {
-    const scalar = unwrapTypeName(type);
-    if (TYPE_GRAPHQL_SCALAR_SET.has(scalar)) needed.add(scalar);
+  add(moduleSpecifier: string, ...names: string[]): void {
+    let set = this.namedImports.get(moduleSpecifier);
+    if (!set) {
+      set = new Set();
+      this.namedImports.set(moduleSpecifier, set);
+    }
+    for (const name of names) set.add(name);
   }
-  return [...needed];
-}
 
-export function generateTypeGraphQLImport(
-  sourceFile: SourceFile,
-  namedImports: string[],
-) {
-  const distinctImports = [...new Set(namedImports)].sort();
-  if (distinctImports.length > 0) {
-    sourceFile.addImportDeclaration({
-      moduleSpecifier: "type-graphql",
-      namedImports: distinctImports,
-    });
+  addTypeOnly(moduleSpecifier: string, ...names: string[]): void {
+    let set = this.typeOnlyImports.get(moduleSpecifier);
+    if (!set) {
+      set = new Set();
+      this.typeOnlyImports.set(moduleSpecifier, set);
+    }
+    for (const name of names) set.add(name);
   }
-}
 
-export function generateGraphQLFieldsImport(sourceFile: SourceFile) {
-  sourceFile.addImportDeclaration({
-    moduleSpecifier: "graphql-fields",
-    defaultImport: "graphqlFields",
-  });
-}
+  addDefault(moduleSpecifier: string, name: string): void {
+    this.defaultImports.set(moduleSpecifier, name);
+  }
 
-export function generateGraphQLInfoImport(sourceFile: SourceFile) {
-  sourceFile.addImportDeclaration({
-    moduleSpecifier: "graphql",
-    isTypeOnly: true,
-    namedImports: ["GraphQLResolveInfo"],
-  });
-}
+  registerTypeGraphQLType(typeGraphQLType: string): void {
+    const cleaned = unwrapTypeName(typeGraphQLType);
+    if (TYPE_GRAPHQL_SCALAR_SET.has(cleaned)) {
+      this.add("type-graphql", cleaned);
+    }
+    if (GRAPHQL_SCALAR_RESOLVER_SET.has(cleaned)) {
+      this.add("graphql-scalars", cleaned);
+    }
+    if (cleaned === "DecimalJSScalar") {
+      this._needsDecimalJSScalar = true;
+    }
+  }
 
-export function generateGraphQLScalarsImport(sourceFile: SourceFile) {
-  sourceFile.addImportDeclaration({
-    moduleSpecifier: "graphql-scalars",
-    namespaceImport: "GraphQLScalars",
-  });
-}
+  get needsDecimalJSScalar(): boolean {
+    return this._needsDecimalJSScalar;
+  }
 
-export function generateGraphQLScalarTypeImport(sourceFile: SourceFile) {
-  sourceFile.addImportDeclaration({
-    moduleSpecifier: "graphql",
-    namedImports: ["GraphQLScalarType"],
-  });
+  flush(sourceFile: SourceFile): void {
+    for (const [moduleSpecifier, names] of this.namedImports) {
+      if (names.size === 0) continue;
+      sourceFile.addImportDeclaration({
+        moduleSpecifier,
+        namedImports: [...names].sort(),
+      });
+    }
+    for (const [moduleSpecifier, names] of this.typeOnlyImports) {
+      if (names.size === 0) continue;
+      sourceFile.addImportDeclaration({
+        moduleSpecifier,
+        isTypeOnly: true,
+        namedImports: [...names].sort(),
+      });
+    }
+    for (const [moduleSpecifier, defaultImport] of this.defaultImports) {
+      sourceFile.addImportDeclaration({
+        moduleSpecifier,
+        defaultImport,
+      });
+    }
+  }
 }
 
 export function generateCustomScalarsImport(sourceFile: SourceFile, level = 0) {

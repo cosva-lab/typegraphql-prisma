@@ -9,11 +9,10 @@ import path from "node:path";
 import { camelCase } from "../helpers";
 import { resolversFolderName, relationsResolversFolderName } from "../config";
 import {
-  generateTypeGraphQLImport,
+  ImportCollector,
   generateArgsImports,
   generateModelsImports,
   generateHelpersFileImport,
-  generateGraphQLInfoImport,
 } from "../imports";
 import type { DmmfDocument } from "../dmmf/dmmf-document";
 import type { DMMF } from "../dmmf/types";
@@ -80,18 +79,20 @@ export default function generateRelationsResolverClassesFromModel(
     overwrite: true,
   });
 
-  const tgqlImports: string[] = [
+  const imports = new ImportCollector();
+  imports.add(
+    "type-graphql",
     "Resolver",
     "FieldResolver",
     "Root",
     "Ctx",
     "Info",
-  ];
+  );
   if (relationFields.some(f => f.argsTypeName !== undefined)) {
-    tgqlImports.push("Args");
+    imports.add("type-graphql", "Args");
   }
-  generateTypeGraphQLImport(sourceFile, tgqlImports);
-  generateGraphQLInfoImport(sourceFile);
+  imports.addTypeOnly("graphql", "GraphQLResolveInfo");
+  imports.flush(sourceFile);
   generateModelsImports(
     sourceFile,
     [...relationFields.map(field => field.type), model.typeName],
