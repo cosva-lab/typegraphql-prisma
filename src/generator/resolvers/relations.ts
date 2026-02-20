@@ -80,7 +80,17 @@ export default function generateRelationsResolverClassesFromModel(
     overwrite: true,
   });
 
-  generateTypeGraphQLImport(sourceFile);
+  const tgqlImports: string[] = [
+    "Resolver",
+    "FieldResolver",
+    "Root",
+    "Ctx",
+    "Info",
+  ];
+  if (relationFields.some(f => f.argsTypeName !== undefined)) {
+    tgqlImports.push("Args");
+  }
+  generateTypeGraphQLImport(sourceFile, tgqlImports);
   generateGraphQLInfoImport(sourceFile);
   generateModelsImports(
     sourceFile,
@@ -106,7 +116,7 @@ export default function generateRelationsResolverClassesFromModel(
     isExported: true,
     decorators: [
       {
-        name: "TypeGraphQL.Resolver",
+        name: "Resolver",
         arguments: [`_of => ${model.typeName}`],
       },
     ],
@@ -144,7 +154,7 @@ export default function generateRelationsResolverClassesFromModel(
           returnType: `Promise<${field.fieldTSType}>`,
           decorators: [
             {
-              name: "TypeGraphQL.FieldResolver",
+              name: "FieldResolver",
               arguments: [
                 `_type => ${field.typeGraphQLType}`,
                 Writers.object({
@@ -158,18 +168,18 @@ export default function generateRelationsResolverClassesFromModel(
             {
               name: rootArgName,
               type: model.typeName,
-              decorators: [{ name: "TypeGraphQL.Root", arguments: [] }],
+              decorators: [{ name: "Root", arguments: [] }],
             },
             {
               name: "ctx",
               // TODO: import custom `ContextType`
               type: "any",
-              decorators: [{ name: "TypeGraphQL.Ctx", arguments: [] }],
+              decorators: [{ name: "Ctx", arguments: [] }],
             },
             {
               name: "info",
               type: "GraphQLResolveInfo",
-              decorators: [{ name: "TypeGraphQL.Info", arguments: [] }],
+              decorators: [{ name: "Info", arguments: [] }],
             },
             ...(!field.argsTypeName
               ? []
@@ -179,7 +189,7 @@ export default function generateRelationsResolverClassesFromModel(
                     type: field.argsTypeName,
                     decorators: [
                       {
-                        name: "TypeGraphQL.Args",
+                        name: "Args",
                         arguments: generatorOptions.emitRedundantTypesInfo
                           ? [`_type => ${field.argsTypeName}`]
                           : [],

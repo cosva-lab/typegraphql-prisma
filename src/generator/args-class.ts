@@ -10,6 +10,7 @@ import path from "node:path";
 import { argsFolderName } from "./config";
 import {
   generateTypeGraphQLImport,
+  collectTypeGraphQLScalarImports,
   generateInputsImports,
   generateEnumsImports,
   generateGraphQLScalarsImport,
@@ -31,7 +32,12 @@ export default function generateArgsTypeClassFromArgs(
     overwrite: true,
   });
 
-  generateTypeGraphQLImport(sourceFile);
+  const typeGraphQLTypes = fields.map(f => f.typeGraphQLType);
+  generateTypeGraphQLImport(sourceFile, [
+    "ArgsType",
+    "Field",
+    ...collectTypeGraphQLScalarImports(typeGraphQLTypes),
+  ]);
   generateGraphQLScalarsImport(sourceFile);
   generateInputsImports(
     sourceFile,
@@ -55,7 +61,7 @@ export default function generateArgsTypeClassFromArgs(
     isExported: true,
     decorators: [
       {
-        name: "TypeGraphQL.ArgsType",
+        name: "ArgsType",
         arguments: [],
       },
     ],
@@ -68,7 +74,7 @@ export default function generateArgsTypeClassFromArgs(
         trailingTrivia: "\r\n",
         decorators: [
           {
-            name: "TypeGraphQL.Field",
+            name: "Field",
             arguments: [
               `_type => ${arg.typeGraphQLType}`,
               Writers.object({

@@ -36,7 +36,11 @@ export default function generateActionResolverClass(
     { overwrite: true },
   );
 
-  generateTypeGraphQLImport(sourceFile);
+  const tgqlImports: string[] = ["Resolver", "Ctx", "Info", action.operation];
+  if (action.argsTypeName) {
+    tgqlImports.push("Args");
+  }
+  generateTypeGraphQLImport(sourceFile, tgqlImports);
   generateGraphQLInfoImport(sourceFile);
   if (action.argsTypeName) {
     generateArgsImports(sourceFile, [action.argsTypeName], 0);
@@ -62,7 +66,7 @@ export default function generateActionResolverClass(
     isExported: true,
     decorators: [
       {
-        name: "TypeGraphQL.Resolver",
+        name: "Resolver",
         arguments: [`_of => ${model.typeName}`],
       },
     ],

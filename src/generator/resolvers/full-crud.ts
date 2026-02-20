@@ -41,7 +41,16 @@ export default function generateCrudResolverClassFromMapping(
     overwrite: true,
   });
 
-  generateTypeGraphQLImport(sourceFile);
+  const tgqlImports: string[] = [
+    "Resolver",
+    "Ctx",
+    "Info",
+    ...new Set(mapping.actions.map(a => a.operation)),
+  ];
+  if (mapping.actions.some(a => a.argsTypeName !== undefined)) {
+    tgqlImports.push("Args");
+  }
+  generateTypeGraphQLImport(sourceFile, tgqlImports);
   generateGraphQLInfoImport(sourceFile);
   generateArgsImports(
     sourceFile,
@@ -69,7 +78,7 @@ export default function generateCrudResolverClassFromMapping(
     isExported: true,
     decorators: [
       {
-        name: "TypeGraphQL.Resolver",
+        name: "Resolver",
         arguments: [`_of => ${model.typeName}`],
       },
     ],

@@ -9,6 +9,7 @@ import path from "path";
 
 import {
   generateTypeGraphQLImport,
+  collectTypeGraphQLScalarImports,
   generateModelsImports,
   generateEnumsImports,
   generateGraphQLScalarsImport,
@@ -34,7 +35,41 @@ export default function generateObjectTypeClassFromModel(
     overwrite: true,
   });
 
-  generateTypeGraphQLImport(sourceFile);
+  const countField = dmmfDocument.getOutputTypeField(
+    modelOutputType.name,
+    "_count",
+  );
+  const shouldEmitCountField =
+    countField !== undefined &&
+    dmmfDocument.shouldGenerateBlock("crudResolvers");
+
+  const decoratedFields = model.fields.filter(
+    f => !f.relationName && !f.typeFieldAlias && !f.isOmitted.output,
+  );
+  const decoratedAccessors = model.fields.filter(
+    f => f.typeFieldAlias && !f.relationName && !f.isOmitted.output,
+  );
+
+  const tgqlImports: string[] = [];
+  if (!model.isOmitted.output) {
+    tgqlImports.push("ObjectType");
+  }
+  if (
+    decoratedFields.length > 0 ||
+    decoratedAccessors.length > 0 ||
+    shouldEmitCountField
+  ) {
+    tgqlImports.push("Field");
+  }
+  tgqlImports.push(
+    ...collectTypeGraphQLScalarImports([
+      ...decoratedFields.map(f => f.typeGraphQLType),
+      ...decoratedAccessors.map(f => f.typeGraphQLType),
+      ...(shouldEmitCountField ? [countField.typeGraphQLType] : []),
+    ]),
+  );
+  generateTypeGraphQLImport(sourceFile, tgqlImports);
+
   generateGraphQLScalarsImport(sourceFile);
   generatePrismaNamespaceImport(sourceFile, dmmfDocument.options, 1);
   generateCustomScalarsImport(sourceFile, 1);
@@ -55,14 +90,6 @@ export default function generateObjectTypeClassFromModel(
       .filter(field => field.location === "enumTypes")
       .map(field => field.type),
   );
-
-  const countField = dmmfDocument.getOutputTypeField(
-    modelOutputType.name,
-    "_count",
-  );
-  const shouldEmitCountField =
-    countField !== undefined &&
-    dmmfDocument.shouldGenerateBlock("crudResolvers");
   if (shouldEmitCountField) {
     generateResolversOutputsImports(sourceFile, [countField.typeGraphQLType]);
   }
@@ -74,7 +101,7 @@ export default function generateObjectTypeClassFromModel(
       ? []
       : [
           {
-            name: "TypeGraphQL.ObjectType",
+            name: "ObjectType",
             arguments: [
               `"${model.typeName}"`,
               (() => {
@@ -109,7 +136,7 @@ export default function generateObjectTypeClassFromModel(
               ? []
               : [
                   {
-                    name: "TypeGraphQL.Field",
+                    name: "Field",
                     arguments: [
                       `_type => ${field.typeGraphQLType}`,
                       (() => {
@@ -137,7 +164,7 @@ export default function generateObjectTypeClassFromModel(
               trailingTrivia: "\r\n",
               decorators: [
                 {
-                  name: "TypeGraphQL.Field",
+                  name: "Field",
                   arguments: [
                     `_type => ${countField.typeGraphQLType}`,
                     `{ nullable: ${!countField.isRequired} }`,
@@ -162,7 +189,7 @@ export default function generateObjectTypeClassFromModel(
           trailingTrivia: "\r\n",
           decorators: [
             {
-              name: "TypeGraphQL.Field",
+              name: "Field",
               arguments: [
                 `_type => ${field.typeGraphQLType}`,
                 (() => {

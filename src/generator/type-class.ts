@@ -12,6 +12,7 @@ import path from "path";
 import { outputsFolderName, inputsFolderName } from "./config";
 import {
   generateTypeGraphQLImport,
+  collectTypeGraphQLScalarImports,
   generateInputsImports,
   generateEnumsImports,
   generateArgsImports,
@@ -48,7 +49,14 @@ export function generateOutputTypeClassFromType(
     dmmfDocument.isModelTypeName(field.outputType.type),
   );
 
-  generateTypeGraphQLImport(sourceFile);
+  const tgqlImports: string[] = ["ObjectType", "Field"];
+  if (fieldArgsTypeNames.length > 0) {
+    tgqlImports.push("Root", "Args");
+  }
+  tgqlImports.push(
+    ...collectTypeGraphQLScalarImports(type.fields.map(f => f.typeGraphQLType)),
+  );
+  generateTypeGraphQLImport(sourceFile, tgqlImports);
   generateGraphQLScalarsImport(sourceFile);
   generatePrismaNamespaceImport(sourceFile, dmmfDocument.options, 2);
   generateCustomScalarsImport(sourceFile, 2);
@@ -79,7 +87,7 @@ export function generateOutputTypeClassFromType(
     isExported: true,
     decorators: [
       {
-        name: "TypeGraphQL.ObjectType",
+        name: "ObjectType",
         arguments: [
           `"${type.typeName}"`,
           (() => {
@@ -104,7 +112,7 @@ export function generateOutputTypeClassFromType(
           trailingTrivia: "\r\n",
           decorators: [
             {
-              name: "TypeGraphQL.Field",
+              name: "Field",
               arguments: [
                 `_type => ${field.typeGraphQLType}`,
                 `{ nullable: ${!field.isRequired} }`,
@@ -129,7 +137,7 @@ export function generateOutputTypeClassFromType(
         trailingTrivia: "\r\n",
         decorators: [
           {
-            name: "TypeGraphQL.Field",
+            name: "Field",
             arguments: [
               `_type => ${field.typeGraphQLType}`,
               `{ name: "${field.name}", nullable: ${!field.isRequired} }`,
@@ -140,12 +148,12 @@ export function generateOutputTypeClassFromType(
           {
             name: "root",
             type: type.typeName,
-            decorators: [{ name: "TypeGraphQL.Root", arguments: [] }],
+            decorators: [{ name: "Root", arguments: [] }],
           },
           {
             name: "args",
             type: field.argsTypeName,
-            decorators: [{ name: "TypeGraphQL.Args", arguments: [] }],
+            decorators: [{ name: "Args", arguments: [] }],
           },
         ],
         statements: [Writers.returnStatement(`root.${field.name}`)],
@@ -168,7 +176,13 @@ export function generateInputTypeClassFromType(
     overwrite: true,
   });
 
-  generateTypeGraphQLImport(sourceFile);
+  generateTypeGraphQLImport(sourceFile, [
+    "InputType",
+    "Field",
+    ...collectTypeGraphQLScalarImports(
+      inputType.fields.map(f => f.typeGraphQLType),
+    ),
+  ]);
   generateGraphQLScalarsImport(sourceFile);
   generatePrismaNamespaceImport(sourceFile, options, 2);
   generateCustomScalarsImport(sourceFile, 2);
@@ -196,7 +210,7 @@ export function generateInputTypeClassFromType(
     isExported: true,
     decorators: [
       {
-        name: "TypeGraphQL.InputType",
+        name: "InputType",
         arguments: [
           `"${inputType.typeName}"`,
           options.emitIsAbstract ? "{ isAbstract: true }" : "{}",
@@ -215,7 +229,7 @@ export function generateInputTypeClassFromType(
             ? []
             : [
                 {
-                  name: "TypeGraphQL.Field",
+                  name: "Field",
                   arguments: [
                     `_type => ${field.typeGraphQLType}`,
                     `{ nullable: ${!field.isRequired} }`,
@@ -237,7 +251,7 @@ export function generateInputTypeClassFromType(
         statements: [`return this.${field.name};`],
         decorators: [
           {
-            name: "TypeGraphQL.Field",
+            name: "Field",
             arguments: [
               `_type => ${field.typeGraphQLType}`,
               `{ nullable: ${!field.isRequired} }`,

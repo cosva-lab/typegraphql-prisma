@@ -17,7 +17,7 @@ export default function generateEnumFromDef(
   const sourceFile = project.createSourceFile(filePath, undefined, {
     overwrite: true,
   });
-  generateTypeGraphQLImport(sourceFile);
+  generateTypeGraphQLImport(sourceFile, ["registerEnumType"]);
 
   sourceFile.addEnum({
     isExported: true,
@@ -37,7 +37,7 @@ export default function generateEnumFromDef(
 
   // TODO: refactor to AST
   sourceFile.addStatements([
-    `TypeGraphQL.registerEnumType(${enumDef.typeName}, {
+    `registerEnumType(${enumDef.typeName}, {
       name: "${enumDef.typeName}",
       description: ${enumDef.docs ? `"${enumDef.docs}"` : "undefined"},
     });`,

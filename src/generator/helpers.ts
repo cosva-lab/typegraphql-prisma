@@ -124,22 +124,26 @@ export function getTypeGraphQLType(
   return GraphQLType;
 }
 
+export const TypeGraphQLScalars = {
+  ID: "ID",
+  Int: PrismaScalars.Int,
+  Float: PrismaScalars.Float,
+} as const;
+
 export function mapScalarToTypeGraphQLType(
   scalar: string,
   emitIdAsIDType: boolean | undefined,
   isIdField?: boolean,
 ) {
   if (emitIdAsIDType && isIdField) {
-    return `TypeGraphQL.ID`;
+    return TypeGraphQLScalars.ID;
   }
   switch (scalar) {
     case PrismaScalars.String:
-    case PrismaScalars.Boolean: {
-      return scalar;
-    }
+    case PrismaScalars.Boolean:
     case PrismaScalars.Int:
     case PrismaScalars.Float: {
-      return `TypeGraphQL.${scalar}`;
+      return scalar;
     }
     case PrismaScalars.DateTime: {
       return "Date";

@@ -19,12 +19,40 @@ import {
 import { GenerateMappingData } from "./types";
 import { GeneratorOptions } from "./options";
 import { EmitBlockKind } from "./emit-block";
+import { TypeGraphQLScalars } from "./helpers";
 
-export function generateTypeGraphQLImport(sourceFile: SourceFile) {
-  sourceFile.addImportDeclaration({
-    moduleSpecifier: "type-graphql",
-    namespaceImport: "TypeGraphQL",
-  });
+const TYPE_GRAPHQL_SCALAR_SET = new Set<string>(
+  Object.values(TypeGraphQLScalars),
+);
+
+/**
+ * Strips list/non-null wrappers from a TypeGraphQL type:
+ * `[Int]` → `Int`, `!ID` → `ID`
+ **/
+const unwrapTypeName = (type: string): string => type.replace(/[\[\]!]/g, "");
+
+export function collectTypeGraphQLScalarImports(
+  typeGraphQLTypes: string[],
+): string[] {
+  const needed = new Set<string>();
+  for (const type of typeGraphQLTypes) {
+    const scalar = unwrapTypeName(type);
+    if (TYPE_GRAPHQL_SCALAR_SET.has(scalar)) needed.add(scalar);
+  }
+  return [...needed];
+}
+
+export function generateTypeGraphQLImport(
+  sourceFile: SourceFile,
+  namedImports: string[],
+) {
+  const distinctImports = [...new Set(namedImports)].sort();
+  if (distinctImports.length > 0) {
+    sourceFile.addImportDeclaration({
+      moduleSpecifier: "type-graphql",
+      namedImports: distinctImports,
+    });
+  }
 }
 
 export function generateGraphQLFieldsImport(sourceFile: SourceFile) {
