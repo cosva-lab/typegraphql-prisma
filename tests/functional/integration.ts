@@ -28,7 +28,6 @@ describe("generator integration", () => {
     schema = /* prisma */ `
       datasource db {
         provider = "postgresql"
-        url      = env("DATABASE_URL")
       }
 
       generator client {

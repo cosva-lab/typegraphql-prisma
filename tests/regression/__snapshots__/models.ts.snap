@@ -1,130 +1,121 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
 exports[`models should properly generate object type class for mongo prisma model with nested types: User 1`] = `
-"import * as TypeGraphQL from \\"type-graphql\\";
-import * as GraphQLScalars from \\"graphql-scalars\\";
+"import { Field, Int, ObjectType } from \\"type-graphql\\";
 import { Prisma } from \\"../../../helpers/prisma-client-mock\\";
-import { DecimalJSScalar } from \\"../scalars\\";
 import { UserAddress } from \\"../models/UserAddress\\";
 
-@TypeGraphQL.ObjectType(\\"User\\", {})
+@ObjectType(\\"User\\", {})
 export class User {
-    @TypeGraphQL.Field(_type => String, { nullable: false })
+    @Field(_type => String, { nullable: false })
     id!: string;
 
-    @TypeGraphQL.Field(_type => TypeGraphQL.Int, { nullable: true })
+    @Field(_type => Int, { nullable: true })
     age?: number | null;
 
-    @TypeGraphQL.Field(_type => UserAddress, { nullable: false })
+    @Field(_type => UserAddress, { nullable: false })
     address!: UserAddress;
 }
 "
 `;
 
 exports[`models should properly generate object type class for mongo prisma model with nested types: UserAddress 1`] = `
-"import * as TypeGraphQL from \\"type-graphql\\";
-import * as GraphQLScalars from \\"graphql-scalars\\";
+"import { Field, Int, ObjectType } from \\"type-graphql\\";
 import { Prisma } from \\"../../../helpers/prisma-client-mock\\";
-import { DecimalJSScalar } from \\"../scalars\\";
 
-@TypeGraphQL.ObjectType(\\"UserAddress\\", {})
+@ObjectType(\\"UserAddress\\", {})
 export class UserAddress {
-    @TypeGraphQL.Field(_type => String, { nullable: false })
+    @Field(_type => String, { nullable: false })
     street!: string;
 
-    @TypeGraphQL.Field(_type => TypeGraphQL.Int, { nullable: true })
+    @Field(_type => Int, { nullable: true })
     number?: number | null;
 
-    @TypeGraphQL.Field(_type => String, { nullable: false })
+    @Field(_type => String, { nullable: false })
     city!: string;
 }
 "
 `;
 
 exports[`models should properly generate object type class for omitted prisma model: User 1`] = `
-"import * as TypeGraphQL from \\"type-graphql\\";
-import * as GraphQLScalars from \\"graphql-scalars\\";
+"import { Field, Float, Int } from \\"type-graphql\\";
+import { JSONResolver } from \\"graphql-scalars\\";
 import { Prisma } from \\"../../../helpers/prisma-client-mock\\";
-import { DecimalJSScalar } from \\"../scalars\\";
 
 export class User {
-    @TypeGraphQL.Field(_type => TypeGraphQL.Int, { nullable: false })
+    @Field(_type => Int, { nullable: false })
     intIdField!: number;
 
-    @TypeGraphQL.Field(_type => String, { nullable: false })
+    @Field(_type => String, { nullable: false })
     stringField!: string;
 
-    @TypeGraphQL.Field(_type => String, { nullable: true })
+    @Field(_type => String, { nullable: true })
     optionalStringField?: string | null;
 
-    @TypeGraphQL.Field(_type => TypeGraphQL.Int, { nullable: false })
+    @Field(_type => Int, { nullable: false })
     intField!: number;
 
-    @TypeGraphQL.Field(_type => TypeGraphQL.Float, { nullable: false })
+    @Field(_type => Float, { nullable: false })
     floatField!: number;
 
-    @TypeGraphQL.Field(_type => Boolean, { nullable: false })
+    @Field(_type => Boolean, { nullable: false })
     booleanField!: boolean;
 
-    @TypeGraphQL.Field(_type => Date, { nullable: false })
+    @Field(_type => Date, { nullable: false })
     dateField!: Date;
 
-    @TypeGraphQL.Field(_type => GraphQLScalars.JSONResolver, { nullable: false })
+    @Field(_type => JSONResolver, { nullable: false })
     jsonField!: Prisma.JsonValue;
 }
 "
 `;
 
 exports[`models should properly generate object type class for prisma model when simpleResolvers option is enabled: User 1`] = `
-"import * as TypeGraphQL from \\"type-graphql\\";
-import * as GraphQLScalars from \\"graphql-scalars\\";
+"import { Field, Float, Int, ObjectType } from \\"type-graphql\\";
 import { Prisma } from \\"../../../helpers/prisma-client-mock\\";
-import { DecimalJSScalar } from \\"../scalars\\";
 
-@TypeGraphQL.ObjectType(\\"User\\", { simpleResolvers: true })
+@ObjectType(\\"User\\", { simpleResolvers: true })
 export class User {
-    @TypeGraphQL.Field(_type => TypeGraphQL.Int, { nullable: false })
+    @Field(_type => Int, { nullable: false })
     id!: number;
 
-    @TypeGraphQL.Field(_type => Date, { nullable: false })
+    @Field(_type => Date, { nullable: false })
     dateOfBirth!: Date;
 
-    @TypeGraphQL.Field(_type => TypeGraphQL.Float, { nullable: true })
+    @Field(_type => Float, { nullable: true })
     balance?: number | null;
 }
 "
 `;
 
 exports[`models should properly generate object type class for prisma model with descriptions: User 1`] = `
-"import * as TypeGraphQL from \\"type-graphql\\";
-import * as GraphQLScalars from \\"graphql-scalars\\";
+"import { Field, Int, ObjectType } from \\"type-graphql\\";
 import { Prisma } from \\"../../../helpers/prisma-client-mock\\";
-import { DecimalJSScalar } from \\"../scalars\\";
 import { Post } from \\"../models/Post\\";
 import { UserCount } from \\"../resolvers/outputs/UserCount\\";
 
 /**
  * User model doc
  */
-@TypeGraphQL.ObjectType(\\"User\\", { description: \\"User model doc\\" })
+@ObjectType(\\"User\\", { description: \\"User model doc\\" })
 export class User {
-    @TypeGraphQL.Field(_type => TypeGraphQL.Int, { nullable: false })
+    @Field(_type => Int, { nullable: false })
     id!: number;
 
     /**
      * field doc
      */
-    @TypeGraphQL.Field(_type => String, { nullable: false, description: \\"field doc\\" })
+    @Field(_type => String, { nullable: false, description: \\"field doc\\" })
     stringField!: string;
 
-    @TypeGraphQL.Field(_type => TypeGraphQL.Int, { nullable: false })
+    @Field(_type => Int, { nullable: false })
     intField!: number;
 
     /**
      * multiline doc 1
      * multiline doc 2
      */
-    @TypeGraphQL.Field(_type => Boolean, { nullable: false, description: \\"multiline doc 1\\\\nmultiline doc 2\\" })
+    @Field(_type => Boolean, { nullable: false, description: \\"multiline doc 1\\\\nmultiline doc 2\\" })
     boolField!: boolean;
 
     /**
@@ -132,85 +123,80 @@ export class User {
      */
     posts?: Post[];
 
-    @TypeGraphQL.Field(_type => UserCount, { nullable: true })
+    @Field(_type => UserCount, { nullable: true })
     _count?: UserCount | null;
 }
 "
 `;
 
 exports[`models should properly generate object type class for prisma model with different scalar fields types: User 1`] = `
-"import * as TypeGraphQL from \\"type-graphql\\";
-import * as GraphQLScalars from \\"graphql-scalars\\";
+"import { Field, Float, Int, ObjectType } from \\"type-graphql\\";
+import { JSONResolver } from \\"graphql-scalars\\";
 import { Prisma } from \\"../../../helpers/prisma-client-mock\\";
-import { DecimalJSScalar } from \\"../scalars\\";
 
-@TypeGraphQL.ObjectType(\\"User\\", {})
+@ObjectType(\\"User\\", {})
 export class User {
-    @TypeGraphQL.Field(_type => TypeGraphQL.Int, { nullable: false })
+    @Field(_type => Int, { nullable: false })
     intIdField!: number;
 
-    @TypeGraphQL.Field(_type => String, { nullable: false })
+    @Field(_type => String, { nullable: false })
     stringField!: string;
 
-    @TypeGraphQL.Field(_type => String, { nullable: true })
+    @Field(_type => String, { nullable: true })
     optionalStringField?: string | null;
 
-    @TypeGraphQL.Field(_type => TypeGraphQL.Int, { nullable: false })
+    @Field(_type => Int, { nullable: false })
     intField!: number;
 
-    @TypeGraphQL.Field(_type => TypeGraphQL.Float, { nullable: false })
+    @Field(_type => Float, { nullable: false })
     floatField!: number;
 
-    @TypeGraphQL.Field(_type => Boolean, { nullable: false })
+    @Field(_type => Boolean, { nullable: false })
     booleanField!: boolean;
 
-    @TypeGraphQL.Field(_type => Date, { nullable: false })
+    @Field(_type => Date, { nullable: false })
     dateField!: Date;
 
-    @TypeGraphQL.Field(_type => GraphQLScalars.JSONResolver, { nullable: false })
+    @Field(_type => JSONResolver, { nullable: false })
     jsonField!: Prisma.JsonValue;
 }
 "
 `;
 
 exports[`models should properly generate object type class for prisma model with enum and alias fields types: User 1`] = `
-"import * as TypeGraphQL from \\"type-graphql\\";
-import * as GraphQLScalars from \\"graphql-scalars\\";
+"import { Field, Int, ObjectType } from \\"type-graphql\\";
 import { Prisma } from \\"../../../helpers/prisma-client-mock\\";
-import { DecimalJSScalar } from \\"../scalars\\";
 import { Sample } from \\"../enums/Sample\\";
 
-@TypeGraphQL.ObjectType(\\"User\\", {})
+@ObjectType(\\"User\\", {})
 export class User {
-    @TypeGraphQL.Field(_type => TypeGraphQL.Int, { nullable: false })
+    @Field(_type => Int, { nullable: false })
     intIdField!: number;
 
-    @TypeGraphQL.Field(_type => Sample, { nullable: false })
+    @Field(_type => Sample, { nullable: false })
     enumField!: \\"SAMPLE\\";
 }
 "
 `;
 
 exports[`models should properly generate object type class for prisma model with multiple attribute comments: User 1`] = `
-"import * as TypeGraphQL from \\"type-graphql\\";
-import * as GraphQLScalars from \\"graphql-scalars\\";
+"import { Field, Float, Int, ObjectType } from \\"type-graphql\\";
 import { Prisma } from \\"../../../helpers/prisma-client-mock\\";
-import { DecimalJSScalar } from \\"../scalars\\";
 
-@TypeGraphQL.ObjectType(\\"User\\", {})
+@ObjectType(\\"User\\", {})
 export class User {
-    @TypeGraphQL.Field(_type => TypeGraphQL.Int, { nullable: false })
+    @Field(_type => Int, { nullable: false })
     id!: number;
 
-    @TypeGraphQL.Field(_type => Date, { nullable: false })
+    @Field(_type => Date, { nullable: false })
     dateOfBirth!: Date;
 
-    @TypeGraphQL.Field(_type => String, { nullable: false })
+    @Field(_type => String, { nullable: false })
     name!: string;
 
     balance!: number | null;
 
-    @TypeGraphQL.Field(_type => TypeGraphQL.Float, { nullable: true })
+    @Field(_type => Float, { nullable: true })
     get accountBalance(): number | null {
         return this.balance ?? null;
     }
@@ -219,65 +205,61 @@ export class User {
 `;
 
 exports[`models should properly generate object type class for prisma model with native types: NativeTypeModel 1`] = `
-"import * as TypeGraphQL from \\"type-graphql\\";
-import * as GraphQLScalars from \\"graphql-scalars\\";
+"import { Field, Int, ObjectType } from \\"type-graphql\\";
+import { BigIntResolver, ByteResolver } from \\"graphql-scalars\\";
 import { Prisma } from \\"../../../helpers/prisma-client-mock\\";
 import { DecimalJSScalar } from \\"../scalars\\";
 
-@TypeGraphQL.ObjectType(\\"NativeTypeModel\\", {})
+@ObjectType(\\"NativeTypeModel\\", {})
 export class NativeTypeModel {
-    @TypeGraphQL.Field(_type => TypeGraphQL.Int, { nullable: false })
+    @Field(_type => Int, { nullable: false })
     id!: number;
 
-    @TypeGraphQL.Field(_type => GraphQLScalars.BigIntResolver, { nullable: true })
+    @Field(_type => BigIntResolver, { nullable: true })
     bigInt?: bigint | null;
 
-    @TypeGraphQL.Field(_type => GraphQLScalars.ByteResolver, { nullable: true })
+    @Field(_type => ByteResolver, { nullable: true })
     byteA?: Buffer | null;
 
-    @TypeGraphQL.Field(_type => DecimalJSScalar, { nullable: true })
+    @Field(_type => DecimalJSScalar, { nullable: true })
     decimal?: Prisma.Decimal | null;
 }
 "
 `;
 
 exports[`models should properly generate object type class for prisma model with omitted input field: User 1`] = `
-"import * as TypeGraphQL from \\"type-graphql\\";
-import * as GraphQLScalars from \\"graphql-scalars\\";
+"import { Field, Float, Int, ObjectType } from \\"type-graphql\\";
 import { Prisma } from \\"../../../helpers/prisma-client-mock\\";
-import { DecimalJSScalar } from \\"../scalars\\";
 
-@TypeGraphQL.ObjectType(\\"User\\", {})
+@ObjectType(\\"User\\", {})
 export class User {
-    @TypeGraphQL.Field(_type => TypeGraphQL.Int, { nullable: false })
+    @Field(_type => Int, { nullable: false })
     id!: number;
 
-    @TypeGraphQL.Field(_type => Date, { nullable: false })
+    @Field(_type => Date, { nullable: false })
     dateOfBirth!: Date;
 
-    @TypeGraphQL.Field(_type => String, { nullable: false })
+    @Field(_type => String, { nullable: false })
     name!: string;
 
-    @TypeGraphQL.Field(_type => TypeGraphQL.Float, { nullable: true })
+    @Field(_type => Float, { nullable: true })
     balance?: number | null;
 }
 "
 `;
 
 exports[`models should properly generate object type class for prisma model with renamed fields: User 1`] = `
-"import * as TypeGraphQL from \\"type-graphql\\";
-import * as GraphQLScalars from \\"graphql-scalars\\";
+"import { Field, Float, Int, ObjectType } from \\"type-graphql\\";
 import { Prisma } from \\"../../../helpers/prisma-client-mock\\";
-import { DecimalJSScalar } from \\"../scalars\\";
 import { Post } from \\"../models/Post\\";
 import { UserCount } from \\"../resolvers/outputs/UserCount\\";
 
-@TypeGraphQL.ObjectType(\\"User\\", {})
+@ObjectType(\\"User\\", {})
 export class User {
-    @TypeGraphQL.Field(_type => TypeGraphQL.Int, { nullable: false })
+    @Field(_type => Int, { nullable: false })
     id!: number;
 
-    @TypeGraphQL.Field(_type => Date, { nullable: false })
+    @Field(_type => Date, { nullable: false })
     dateOfBirth!: Date;
 
     /**
@@ -289,18 +271,18 @@ export class User {
 
     posts?: Post[];
 
-    @TypeGraphQL.Field(_type => UserCount, { nullable: true })
+    @Field(_type => UserCount, { nullable: true })
     _count?: UserCount | null;
 
     /**
      * renamed field docs
      */
-    @TypeGraphQL.Field(_type => String, { nullable: false, description: \\"renamed field docs\\" })
+    @Field(_type => String, { nullable: false, description: \\"renamed field docs\\" })
     get firstName(): string {
         return this.name;
     }
 
-    @TypeGraphQL.Field(_type => TypeGraphQL.Float, { nullable: true })
+    @Field(_type => Float, { nullable: true })
     get accountBalance(): number | null {
         return this.balance ?? null;
     }
@@ -309,20 +291,18 @@ export class User {
 `;
 
 exports[`models should properly generate object type class for prisma model without omitted output field: User 1`] = `
-"import * as TypeGraphQL from \\"type-graphql\\";
-import * as GraphQLScalars from \\"graphql-scalars\\";
+"import { Field, Int, ObjectType } from \\"type-graphql\\";
 import { Prisma } from \\"../../../helpers/prisma-client-mock\\";
-import { DecimalJSScalar } from \\"../scalars\\";
 
-@TypeGraphQL.ObjectType(\\"User\\", {})
+@ObjectType(\\"User\\", {})
 export class User {
-    @TypeGraphQL.Field(_type => TypeGraphQL.Int, { nullable: false })
+    @Field(_type => Int, { nullable: false })
     id!: number;
 
-    @TypeGraphQL.Field(_type => Date, { nullable: false })
+    @Field(_type => Date, { nullable: false })
     dateOfBirth!: Date;
 
-    @TypeGraphQL.Field(_type => String, { nullable: false })
+    @Field(_type => String, { nullable: false })
     name!: string;
 
     balance?: number | null;
@@ -331,210 +311,190 @@ export class User {
 `;
 
 exports[`models should properly generate object type classes for prisma models with cyclic relations when models are renamed: Article 1`] = `
-"import * as TypeGraphQL from \\"type-graphql\\";
-import * as GraphQLScalars from \\"graphql-scalars\\";
+"import { Field, Int, ObjectType } from \\"type-graphql\\";
 import { Prisma } from \\"../../../helpers/prisma-client-mock\\";
-import { DecimalJSScalar } from \\"../scalars\\";
 import { Client } from \\"../models/Client\\";
 
-@TypeGraphQL.ObjectType(\\"Article\\", {})
+@ObjectType(\\"Article\\", {})
 export class Article {
-    @TypeGraphQL.Field(_type => TypeGraphQL.Int, { nullable: false })
+    @Field(_type => Int, { nullable: false })
     id!: number;
 
     author?: Client;
 
-    @TypeGraphQL.Field(_type => TypeGraphQL.Int, { nullable: false })
+    @Field(_type => Int, { nullable: false })
     authorId!: number;
 }
 "
 `;
 
 exports[`models should properly generate object type classes for prisma models with cyclic relations when models are renamed: Client 1`] = `
-"import * as TypeGraphQL from \\"type-graphql\\";
-import * as GraphQLScalars from \\"graphql-scalars\\";
+"import { Field, Int, ObjectType } from \\"type-graphql\\";
 import { Prisma } from \\"../../../helpers/prisma-client-mock\\";
-import { DecimalJSScalar } from \\"../scalars\\";
 import { Article } from \\"../models/Article\\";
 import { ClientCount } from \\"../resolvers/outputs/ClientCount\\";
 
-@TypeGraphQL.ObjectType(\\"Client\\", {})
+@ObjectType(\\"Client\\", {})
 export class Client {
-    @TypeGraphQL.Field(_type => TypeGraphQL.Int, { nullable: false })
+    @Field(_type => Int, { nullable: false })
     id!: number;
 
     posts?: Post[];
 
-    @TypeGraphQL.Field(_type => ClientCount, { nullable: true })
+    @Field(_type => ClientCount, { nullable: true })
     _count?: ClientCount | null;
 }
 "
 `;
 
 exports[`models should properly generate object type classes for prisma models with cyclic relations: Post 1`] = `
-"import * as TypeGraphQL from \\"type-graphql\\";
-import * as GraphQLScalars from \\"graphql-scalars\\";
+"import { Field, Int, ObjectType } from \\"type-graphql\\";
 import { Prisma } from \\"../../../helpers/prisma-client-mock\\";
-import { DecimalJSScalar } from \\"../scalars\\";
 import { User } from \\"../models/User\\";
 
-@TypeGraphQL.ObjectType(\\"Post\\", {})
+@ObjectType(\\"Post\\", {})
 export class Post {
-    @TypeGraphQL.Field(_type => TypeGraphQL.Int, { nullable: false })
+    @Field(_type => Int, { nullable: false })
     id!: number;
 
     author?: User;
 
-    @TypeGraphQL.Field(_type => TypeGraphQL.Int, { nullable: false })
+    @Field(_type => Int, { nullable: false })
     authorId!: number;
 }
 "
 `;
 
 exports[`models should properly generate object type classes for prisma models with cyclic relations: User 1`] = `
-"import * as TypeGraphQL from \\"type-graphql\\";
-import * as GraphQLScalars from \\"graphql-scalars\\";
+"import { Field, Int, ObjectType } from \\"type-graphql\\";
 import { Prisma } from \\"../../../helpers/prisma-client-mock\\";
-import { DecimalJSScalar } from \\"../scalars\\";
 import { Post } from \\"../models/Post\\";
 import { UserCount } from \\"../resolvers/outputs/UserCount\\";
 
-@TypeGraphQL.ObjectType(\\"User\\", {})
+@ObjectType(\\"User\\", {})
 export class User {
-    @TypeGraphQL.Field(_type => TypeGraphQL.Int, { nullable: false })
+    @Field(_type => Int, { nullable: false })
     id!: number;
 
     posts?: Post[];
 
-    @TypeGraphQL.Field(_type => UserCount, { nullable: true })
+    @Field(_type => UserCount, { nullable: true })
     _count?: UserCount | null;
 }
 "
 `;
 
 exports[`models should properly generate object type classes for prisma models with self relations: Service 1`] = `
-"import * as TypeGraphQL from \\"type-graphql\\";
-import * as GraphQLScalars from \\"graphql-scalars\\";
+"import { Field, Int, ObjectType } from \\"type-graphql\\";
 import { Prisma } from \\"../../../helpers/prisma-client-mock\\";
-import { DecimalJSScalar } from \\"../scalars\\";
 import { ServiceCount } from \\"../resolvers/outputs/ServiceCount\\";
 
-@TypeGraphQL.ObjectType(\\"Service\\", {})
+@ObjectType(\\"Service\\", {})
 export class Service {
-    @TypeGraphQL.Field(_type => TypeGraphQL.Int, { nullable: false })
+    @Field(_type => Int, { nullable: false })
     id!: number;
 
-    @TypeGraphQL.Field(_type => String, { nullable: false })
+    @Field(_type => String, { nullable: false })
     name!: string;
 
     sourceService?: Service | null;
 
-    @TypeGraphQL.Field(_type => TypeGraphQL.Int, { nullable: true })
+    @Field(_type => Int, { nullable: true })
     sourceId?: number | null;
 
     services?: Service[];
 
-    @TypeGraphQL.Field(_type => ServiceCount, { nullable: true })
+    @Field(_type => ServiceCount, { nullable: true })
     _count?: ServiceCount | null;
 }
 "
 `;
 
 exports[`models when customPrismaImportPath is set to custom directory in node_modules should properly generate Prisma import path for model object type class: SampleModel 1`] = `
-"import * as TypeGraphQL from \\"type-graphql\\";
-import * as GraphQLScalars from \\"graphql-scalars\\";
+"import { Field, Float, Int, ObjectType } from \\"type-graphql\\";
 import { Prisma } from \\"../../prisma-client\\";
-import { DecimalJSScalar } from \\"../scalars\\";
 
-@TypeGraphQL.ObjectType(\\"SampleModel\\", {})
+@ObjectType(\\"SampleModel\\", {})
 export class SampleModel {
-    @TypeGraphQL.Field(_type => TypeGraphQL.Int, { nullable: false })
+    @Field(_type => Int, { nullable: false })
     intIdField!: number;
 
-    @TypeGraphQL.Field(_type => TypeGraphQL.Int, { nullable: false })
+    @Field(_type => Int, { nullable: false })
     intField!: number;
 
-    @TypeGraphQL.Field(_type => TypeGraphQL.Float, { nullable: false })
+    @Field(_type => Float, { nullable: false })
     floatField!: number;
 }
 "
 `;
 
 exports[`models when customPrismaImportPath is set to custom repository directory should properly generate Prisma import path for model object type class: SampleModel 1`] = `
-"import * as TypeGraphQL from \\"type-graphql\\";
-import * as GraphQLScalars from \\"graphql-scalars\\";
+"import { Field, Float, Int, ObjectType } from \\"type-graphql\\";
 import { Prisma } from \\"../../test/import\\";
-import { DecimalJSScalar } from \\"../scalars\\";
 
-@TypeGraphQL.ObjectType(\\"SampleModel\\", {})
+@ObjectType(\\"SampleModel\\", {})
 export class SampleModel {
-    @TypeGraphQL.Field(_type => TypeGraphQL.Int, { nullable: false })
+    @Field(_type => Int, { nullable: false })
     intIdField!: number;
 
-    @TypeGraphQL.Field(_type => TypeGraphQL.Int, { nullable: false })
+    @Field(_type => Int, { nullable: false })
     intField!: number;
 
-    @TypeGraphQL.Field(_type => TypeGraphQL.Float, { nullable: false })
+    @Field(_type => Float, { nullable: false })
     floatField!: number;
 }
 "
 `;
 
 exports[`models when emitIdAsIDType is set to true should properly generate model object type class: FirstModel 1`] = `
-"import * as TypeGraphQL from \\"type-graphql\\";
-import * as GraphQLScalars from \\"graphql-scalars\\";
+"import { Field, Float, ID, Int, ObjectType } from \\"type-graphql\\";
 import { Prisma } from \\"../../../helpers/prisma-client-mock\\";
-import { DecimalJSScalar } from \\"../scalars\\";
 
-@TypeGraphQL.ObjectType(\\"FirstModel\\", {})
+@ObjectType(\\"FirstModel\\", {})
 export class FirstModel {
-    @TypeGraphQL.Field(_type => TypeGraphQL.ID, { nullable: false })
+    @Field(_type => ID, { nullable: false })
     intIdField!: number;
 
-    @TypeGraphQL.Field(_type => TypeGraphQL.Int, { nullable: false })
+    @Field(_type => Int, { nullable: false })
     intField!: number;
 
-    @TypeGraphQL.Field(_type => TypeGraphQL.Float, { nullable: false })
+    @Field(_type => Float, { nullable: false })
     floatField!: number;
 }
 "
 `;
 
 exports[`models when emitIdAsIDType is set to true should properly generate model object type class: SecondModel 1`] = `
-"import * as TypeGraphQL from \\"type-graphql\\";
-import * as GraphQLScalars from \\"graphql-scalars\\";
+"import { Field, ID, ObjectType } from \\"type-graphql\\";
 import { Prisma } from \\"../../../helpers/prisma-client-mock\\";
-import { DecimalJSScalar } from \\"../scalars\\";
 
-@TypeGraphQL.ObjectType(\\"SecondModel\\", {})
+@ObjectType(\\"SecondModel\\", {})
 export class SecondModel {
-    @TypeGraphQL.Field(_type => TypeGraphQL.ID, { nullable: false })
+    @Field(_type => ID, { nullable: false })
     stringIdField!: string;
 
-    @TypeGraphQL.Field(_type => String, { nullable: false })
+    @Field(_type => String, { nullable: false })
     stringField!: string;
 
-    @TypeGraphQL.Field(_type => Boolean, { nullable: false })
+    @Field(_type => Boolean, { nullable: false })
     booleanField!: boolean;
 }
 "
 `;
 
 exports[`models when emitIsAbstract is set to true should properly generate model object type class decorator options: SampleModel 1`] = `
-"import * as TypeGraphQL from \\"type-graphql\\";
-import * as GraphQLScalars from \\"graphql-scalars\\";
+"import { Field, Float, Int, ObjectType } from \\"type-graphql\\";
 import { Prisma } from \\"../../../helpers/prisma-client-mock\\";
-import { DecimalJSScalar } from \\"../scalars\\";
 
-@TypeGraphQL.ObjectType(\\"SampleModel\\", { isAbstract: true })
+@ObjectType(\\"SampleModel\\", { isAbstract: true })
 export class SampleModel {
-    @TypeGraphQL.Field(_type => TypeGraphQL.Int, { nullable: false })
+    @Field(_type => Int, { nullable: false })
     intIdField!: number;
 
-    @TypeGraphQL.Field(_type => TypeGraphQL.Int, { nullable: false })
+    @Field(_type => Int, { nullable: false })
     intField!: number;
 
-    @TypeGraphQL.Field(_type => TypeGraphQL.Float, { nullable: false })
+    @Field(_type => Float, { nullable: false })
     floatField!: number;
 }
 "

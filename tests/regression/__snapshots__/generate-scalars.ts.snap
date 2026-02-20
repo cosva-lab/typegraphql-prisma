@@ -23,8 +23,8 @@ export const resolvers = [
 `;
 
 exports[`custom scalars should properly emit custom scalars file: scalars 1`] = `
-"import { Prisma } from \\"./../../helpers/prisma-client-mock\\";
-import { GraphQLScalarType } from \\"graphql\\";
+"import { GraphQLScalarType } from \\"graphql\\";
+import { Prisma } from \\"./../../helpers/prisma-client-mock\\";
 
     export const DecimalJSScalar = new GraphQLScalarType({
       name: \\"Decimal\\",
